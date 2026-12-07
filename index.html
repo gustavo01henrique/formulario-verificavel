@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Formulário de criação de conta com validação no navegador.">
+  <title>Criar conta</title>
+  <style>
+    :root { font-family: Inter, "Segoe UI", Arial, sans-serif; color: #20232d; background: #1719c9; font-synthesis: none; }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; padding: 32px 18px; display: grid; place-items: center; background: radial-gradient(ellipse at 88% 12%, #5c57ff 0, transparent 33%), linear-gradient(135deg,#1714b8,#2828e4 58%,#1214aa); }
+    .card { width: min(100%, 720px); padding: clamp(24px,5vw,42px); border-radius: 15px; background: #f7f7f2; box-shadow: 0 22px 60px #080b6255; }
+    .heading { display:flex; justify-content:space-between; align-items:flex-start; gap:18px; margin-bottom:22px; }
+    h1 { margin:0; font-size:clamp(2rem,5vw,2.65rem); letter-spacing:-.045em; font-weight:650; }
+    .underline { width:92px; height:4px; margin-top:8px; border-radius:5px; background:#303be1; }
+    .helper { margin:12px 0 0; color:#555c6b; font-size:.91rem; }
+    .sound { width:42px; height:38px; flex:none; border:0; border-radius:9px; background:#4650df; color:white; font-size:1.15rem; cursor:pointer; }
+    form { display:grid; grid-template-columns:1fr 1fr; gap:17px 22px; }
+    .field { min-width:0; }
+    label,.legend { display:block; margin-bottom:7px; font-size:.88rem; font-weight:650; }
+    .control { position:relative; }
+    input { width:100%; min-height:45px; padding:10px 42px 10px 12px; border:1px solid #d5d8df; border-radius:7px; background:#fff; color:#222631; font:inherit; }
+    input:focus { outline:3px solid #4251e133; border-color:#3749dc; }
+    input[aria-invalid="true"] { border-color:#b42318; }
+    input::placeholder { color:#828793; }
+    .icon { position:absolute; top:50%; right:12px; transform:translateY(-50%); color:#4b5260; font-size:1rem; pointer-events:none; }
+    .toggle { position:absolute; top:50%; right:8px; transform:translateY(-50%); border:0; background:transparent; color:#464d5a; cursor:pointer; padding:5px; font-size:1.05rem; }
+    .toggle:focus-visible,.sound:focus-visible,button[type="submit"]:focus-visible { outline:3px solid #111a9455; outline-offset:2px; }
+    .error { min-height:1.1em; margin:4px 0 0; color:#a3211a; font-size:.78rem; }
+    fieldset { grid-column:1/-1; min-width:0; margin:0; padding:0; border:0; }
+    .legend { margin-bottom:7px; }
+    .options { display:flex; align-items:center; flex-wrap:wrap; gap:12px 24px; }
+    .option { display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:.9rem; }
+    .option input { width:16px; min-height:16px; height:16px; margin:0; padding:0; accent-color:#3946dc; }
+    button[type="submit"] { grid-column:1/-1; min-height:49px; margin-top:2px; border:0; border-radius:8px; background:linear-gradient(100deg,#3549dd,#5950e8); color:#fff; font:inherit; font-weight:700; cursor:pointer; box-shadow:0 5px 14px #313bdc30; }
+    button[type="submit"]:hover { filter:brightness(.94); }
+    .notice { display:none; grid-column:1/-1; margin:0; padding:12px 14px; border-radius:8px; background:#e4f5e9; color:#145b34; font-size:.9rem; }
+    .notice.show { display:block; }
+    .footnote { margin:17px 0 0; color:#626877; font-size:.78rem; text-align:center; }
+    @media(max-width:580px) { body { padding:18px 12px; } .card { padding:24px 20px; } form { grid-template-columns:1fr; gap:12px; } fieldset,button[type="submit"],.notice { grid-column:1; } .heading { margin-bottom:18px; } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; } }
+    /* Direção visual autoral: painel editorial coral + formulário em papel */
+    :root { color:#17191d; background:#111319; }
+    body { padding:40px 22px; background-color:#111319; background-image:radial-gradient(circle at 14% 18%,#262a35 0,transparent 26%),linear-gradient(135deg,#111319,#171a21); }
+    .card { position:relative; display:grid; grid-template-columns:minmax(250px,.78fr) minmax(0,1.22fr); width:min(100%,1040px); padding:0; overflow:hidden; border:1px solid #ffffff1c; border-radius:20px; background:#f4f1e9; box-shadow:0 35px 100px #0008; }
+    .heading { position:relative; display:flex; flex-direction:column; justify-content:space-between; align-items:flex-start; min-height:640px; margin:0; padding:38px 34px; overflow:hidden; background:#fa573e; isolation:isolate; }
+    .heading::before { content:"CREATE / 01"; position:relative; z-index:2; color:#25232a; font-size:.72rem; font-weight:850; letter-spacing:.16em; }
+    .heading::after { content:""; position:absolute; z-index:-1; width:340px; height:340px; right:-140px; bottom:60px; border:1px solid #25232a4d; border-radius:50%; box-shadow:0 0 0 27px #fa573e,0 0 0 28px #25232a38,0 0 0 58px #fa573e,0 0 0 59px #25232a30,0 0 0 91px #fa573e,0 0 0 92px #25232a24; }
+    .heading>div { position:relative; z-index:1; margin:auto 0; }
+    h1 { max-width:5ch; font-size:clamp(3.6rem,7vw,6.3rem); line-height:.85; letter-spacing:-.09em; font-weight:850; }
+    .underline { width:54px; height:8px; margin-top:24px; border-radius:0; background:#17191d; }
+    .helper { max-width:230px; margin:18px 0 0; color:#29262a; font-size:1rem; line-height:1.5; }
+    .sound { position:absolute; z-index:2; top:30px; right:28px; width:40px; height:40px; border:1px solid #17191d55; border-radius:50%; background:transparent; color:#17191d; }
+    form { align-content:center; gap:12px 18px; padding:40px clamp(24px,4.5vw,54px) 22px; background:#f4f1e9; }
+    label,.legend { color:#252830; font-size:.82rem; letter-spacing:.015em; }
+    input { min-height:48px; border:0; border-bottom:1px solid #c5c2ba; border-radius:0; background:#ebe8df; color:#17191d; }
+    input:focus { outline:2px solid #fa573e55; outline-offset:1px; border-bottom-color:#fa573e; }
+    input[aria-invalid="true"] { border-bottom:2px solid #b42318; }
+    input::placeholder { color:#777971; }
+    .icon,.toggle { color:#3a3c40; }
+    .toggle { right:9px; }
+    .error { color:#a3211a; }
+    fieldset { padding-top:4px; }
+    .options { gap:10px 18px; }
+    .option { color:#292b30; font-size:.84rem; }
+    .option input { accent-color:#fa573e; }
+    button[type="submit"] { min-height:52px; margin-top:7px; border-radius:4px; background:#17191d; color:#f4f1e9; box-shadow:none; letter-spacing:.025em; }
+    button[type="submit"]:hover { background:#fa573e; color:#17191d; }
+    .notice { border-radius:4px; }
+    .footnote { grid-column:2; margin:0; padding:0 24px 22px; color:#676860; text-align:left; background:#f4f1e9; }
+    @media(max-width:700px) { .card { grid-template-columns:1fr; width:min(100%,560px); } .heading { min-height:260px; padding:25px 26px; } .heading>div { margin:35px 0 0; } h1 { max-width:none; font-size:clamp(3.5rem,14vw,5.2rem); } .heading::after { width:230px; height:230px; right:-90px; bottom:-125px; box-shadow:0 0 0 20px #fa573e,0 0 0 21px #25232a38,0 0 0 44px #fa573e,0 0 0 45px #25232a30,0 0 0 70px #fa573e,0 0 0 71px #25232a24; } form { padding:28px 25px 20px; } .footnote { grid-column:1; padding:0 25px 22px; } }
+    @media(max-width:520px) { body { padding:12px; } .card { border-radius:14px; } form { grid-template-columns:1fr; gap:9px; } fieldset,button[type="submit"],.notice { grid-column:1; } .heading { min-height:230px; } }    .wizard-top { grid-column:1/-1; margin:0 0 10px; }
+    .progress-copy { display:flex; justify-content:space-between; gap:12px; margin-bottom:8px; color:#66675f; font-size:.78rem; font-weight:650; }
+    .progress-track { height:5px; overflow:hidden; border-radius:9px; background:#d8d5cb; }
+    .progress-fill { width:25%; height:100%; border-radius:inherit; background:#fa573e; transition:width .25s ease; }
+    .step-panel { display:contents; }
+    .step-panel[hidden] { display:none; }
+    .step-title { grid-column:1/-1; margin:0 0 2px; font-size:1.35rem; letter-spacing:-.04em; }
+    .step-description { grid-column:1/-1; margin:-8px 0 4px; color:#686961; font-size:.86rem; }
+    .wizard-actions { grid-column:1/-1; display:flex; justify-content:space-between; gap:12px; margin-top:4px; }
+    .wizard-actions button { min-height:48px; padding:10px 18px; border:1px solid #17191d; border-radius:4px; background:transparent; color:#17191d; font:inherit; font-weight:700; cursor:pointer; }
+    .wizard-actions button.primary { margin-left:auto; border-color:#17191d; background:#17191d; color:#f4f1e9; }
+    .wizard-actions button.primary:hover { border-color:#fa573e; background:#fa573e; color:#17191d; }
+    .wizard-actions button:disabled { opacity:.4; cursor:not-allowed; }
+    .strength { grid-column:1/-1; margin:-4px 0 0; }
+    .strength-label { display:flex; justify-content:space-between; color:#686961; font-size:.75rem; }
+    .strength-track { height:4px; margin-top:5px; border-radius:8px; background:#d9d6cd; }
+    .strength-fill { width:0; height:100%; border-radius:inherit; background:#fa573e; transition:width .2s ease; }
+    .requirements { display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; margin:8px 0 0; padding:0; list-style:none; color:#77786f; font-size:.76rem; }
+    .requirements li::before { content:"○ "; }
+    .requirements li.ok { color:#267348; }
+    .requirements li.ok::before { content:"✓ "; }
+    .review { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0; }
+    .review div { padding:12px; background:#ebe8df; }
+    .review dt { color:#686961; font-size:.72rem; }
+    .review dd { overflow-wrap:anywhere; margin:3px 0 0; font-size:.88rem; font-weight:650; }
+    .consent { grid-column:1/-1; display:flex; align-items:flex-start; gap:9px; margin:4px 0; }
+    .consent input { width:17px; min-height:17px; height:17px; flex:none; margin:2px 0 0; padding:0; }
+    .consent label { margin:0; font-size:.82rem; font-weight:450; }
+    .complete { grid-column:1/-1; padding:28px 0; text-align:center; }
+    .complete[hidden] { display:none; }
+    .complete-mark { display:grid; width:62px; height:62px; margin:0 auto 16px; place-items:center; border-radius:50%; background:#fa573e; font-size:1.8rem; }
+    .complete h2 { margin:0 0 8px; font-size:1.7rem; }
+    .complete p { color:#686961; }
+    @media(max-width:700px) { .step-title,.step-description,.wizard-top,.wizard-actions,.strength,.review,.consent,.complete { grid-column:1; } }
+    @media(max-width:520px) { .review { grid-template-columns:1fr 1fr; } .requirements { grid-template-columns:1fr 1fr; } }  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="heading">
+      <div><h1>Criar conta</h1><div class="underline" aria-hidden="true"></div><p class="helper">Preencha seus dados para se cadastrar.</p></div>
+      <button class="sound" id="read-form" type="button" aria-label="Ouvir instruções do formulário" title="Ouvir instruções">🔊</button>
+    </div>
+        <form id="signup" novalidate>
+      <div class="wizard-top" aria-label="Progresso do cadastro"><div class="progress-copy"><span id="step-caption">ETAPA 1 DE 4</span><span id="step-name">Identificação</span></div><div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div></div>
+      <section class="step-panel" data-step="0" aria-labelledby="step-one-title">
+        <h2 class="step-title" id="step-one-title">Como podemos te chamar?</h2><p class="step-description">Comece com seu nome e sobrenome.</p>
+        <div class="field"><label for="first-name">Primeiro nome *</label><div class="control"><input id="first-name" name="firstName" autocomplete="given-name" required minlength="2" maxlength="50" placeholder="Fulano"><span class="icon" aria-hidden="true">♙</span></div><p class="error" id="first-name-error" aria-live="polite"></p></div>
+        <div class="field"><label for="last-name">Último nome *</label><div class="control"><input id="last-name" name="lastName" autocomplete="family-name" required minlength="2" maxlength="70" placeholder="De Tal"><span class="icon" aria-hidden="true">♙</span></div><p class="error" id="last-name-error" aria-live="polite"></p></div>
+        <div class="wizard-actions"><span></span><button class="primary next" type="button">Continuar →</button></div>
+      </section>
+      <section class="step-panel" data-step="1" aria-labelledby="step-two-title" hidden>
+        <h2 class="step-title" id="step-two-title">Seus dados de contato</h2><p class="step-description">Usaremos seu e-mail como identificação da conta.</p>
+        <div class="field"><label for="birth-date">Nascimento *</label><div class="control"><input id="birth-date" name="birthDate" type="date" autocomplete="bday" required><span class="icon" aria-hidden="true">▣</span></div><p class="error" id="birth-date-error" aria-live="polite"></p></div>
+        <div class="field"><label for="email">E-mail *</label><div class="control"><input id="email" name="email" type="email" autocomplete="email" required maxlength="120" placeholder="exemplo@gmail.com"><span class="icon" aria-hidden="true">✉</span></div><p class="error" id="email-error" aria-live="polite"></p></div>
+        <div class="wizard-actions"><button class="back" type="button">← Voltar</button><button class="primary next" type="button">Continuar →</button></div>
+      </section>
+      <section class="step-panel" data-step="2" aria-labelledby="step-three-title" hidden>
+        <h2 class="step-title" id="step-three-title">Proteja sua conta</h2><p class="step-description">Crie uma senha forte e escolha uma opção abaixo.</p>
+        <div class="field"><label for="password">Senha *</label><div class="control"><input id="password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="64" placeholder="Crie uma senha"><button class="toggle" type="button" data-target="password" aria-label="Mostrar senha">◉</button></div><p class="error" id="password-error" aria-live="polite"></p></div>
+        <div class="field"><label for="confirm-password">Confirmar senha *</label><div class="control"><input id="confirm-password" name="confirmPassword" type="password" autocomplete="new-password" required placeholder="Digite novamente"><button class="toggle" type="button" data-target="confirm-password" aria-label="Mostrar confirmação de senha">◉</button></div><p class="error" id="confirm-password-error" aria-live="polite"></p></div>
+        <div class="strength"><div class="strength-label"><span>Força da senha</span><span id="strength-text">Ainda não definida</span></div><div class="strength-track"><div class="strength-fill" id="strength-fill"></div></div><ul class="requirements"><li data-rule="length">8 caracteres</li><li data-rule="lower">Uma letra minúscula</li><li data-rule="upper">Uma letra maiúscula</li><li data-rule="number">Um número</li></ul></div>
+        <fieldset><legend class="legend">Gênero <span style="font-weight:400">(opcional)</span></legend><div class="options"><label class="option"><input type="radio" name="gender" value="Feminino"> Feminino</label><label class="option"><input type="radio" name="gender" value="Masculino"> Masculino</label><label class="option"><input type="radio" name="gender" value="Outro"> Outro</label><label class="option"><input type="radio" name="gender" value="Prefiro não dizer"> Prefiro não dizer</label></div></fieldset>
+        <div class="wizard-actions"><button class="back" type="button">← Voltar</button><button class="primary next" type="button">Revisar →</button></div>
+      </section>
+      <section class="step-panel" data-step="3" aria-labelledby="step-four-title" hidden>
+        <h2 class="step-title" id="step-four-title">Revise seu cadastro</h2><p class="step-description">Confira os dados antes de concluir. Sua senha não aparece nesta revisão.</p>
+        <dl class="review"><div><dt>Nome</dt><dd id="review-name">—</dd></div><div><dt>Nascimento</dt><dd id="review-birth">—</dd></div><div><dt>E-mail</dt><dd id="review-email">—</dd></div><div><dt>Gênero</dt><dd id="review-gender">—</dd></div></dl>
+        <div class="consent"><input id="consent" name="consent" type="checkbox" required><label for="consent">Confirmo que revisei meus dados e entendo que esta demonstração não cria nem armazena uma conta.</label></div><p class="error" id="consent-error" aria-live="polite"></p>
+        <div class="wizard-actions"><button class="back" type="button">← Voltar</button><button class="primary" type="submit">Concluir cadastro ✓</button></div>
+      </section>
+      <section class="complete" id="complete" hidden role="status" tabindex="-1"><div class="complete-mark" aria-hidden="true">✓</div><h2>Cadastro validado!</h2><p>Você concluiu todas as etapas. Como este projeto não tem servidor, os dados não foram enviados nem salvos.</p><button type="button" id="restart">Fazer outro cadastro</button></section>
+    </form>
+    <p class="footnote">Cadastro demonstrativo: os dados não são enviados nem guardados.</p>
+  </main>
+  <script>
+    const form = document.querySelector('#signup');
+    const panels = [...document.querySelectorAll('.step-panel')];
+    const birthDate = document.querySelector('#birth-date');
+    const progress = document.querySelector('#progress-fill');
+    const today = new Date();
+    birthDate.max = [today.getFullYear(), String(today.getMonth()+1).padStart(2,'0'), String(today.getDate()).padStart(2,'0')].join('-');
+    let currentStep = 0;
+    const stepNames = ['Identificação','Contato','Segurança','Revisão'];
+    const messages = {
+      firstName: { valueMissing:'Digite seu primeiro nome.', tooShort:'Use pelo menos 2 caracteres.' },
+      lastName: { valueMissing:'Digite seu último nome.', tooShort:'Use pelo menos 2 caracteres.' },
+      birthDate: { valueMissing:'Informe sua data de nascimento.', rangeOverflow:'A data não pode ser no futuro.' },
+      email: { valueMissing:'Digite seu e-mail.', typeMismatch:'Digite um e-mail válido.' },
+      password: { valueMissing:'Crie uma senha.', tooShort:'A senha precisa ter pelo menos 8 caracteres.' },
+      confirmPassword: { valueMissing:'Confirme sua senha.' },
+      consent: { valueMissing:'Marque a confirmação para concluir.' }
+    };
+    function setError(id, text) {
+      const target = document.getElementById(id);
+      const error = document.getElementById(`${id}-error`);
+      if (target) target.setAttribute('aria-invalid', String(Boolean(text)));
+      if (error) error.textContent = text;
+      return !text;
+    }
+    function validate(input) {
+      let error = '';
+      for (const [rule, text] of Object.entries(messages[input.name] || {})) {
+        if (input.validity[rule]) { error = text; break; }
+      }
+      if (!error && input.name === 'password' && input.value && !strongEnough(input.value)) error = 'Use pelo menos 3 dos 4 requisitos de força abaixo.';
+      if (!error && input.name === 'confirmPassword' && input.value && input.value !== form.elements.password.value) error = 'As senhas não são iguais.';
+      setError(input.id, error);
+      if (input.name === 'password' && form.elements.confirmPassword.value) {
+        setError('confirm-password', form.elements.confirmPassword.value === input.value ? '' : 'As senhas não são iguais.');
+      }
+      return !error;
+    }
+    function rulesFor(value) { return { length:value.length>=8, lower:/[a-z]/.test(value), upper:/[A-Z]/.test(value), number:/\d/.test(value) }; }
+    function strongEnough(value) { return Object.values(rulesFor(value)).filter(Boolean).length >= 3; }
+    function updateStrength() {
+      const value=form.elements.password.value; const rules=rulesFor(value); const score=Object.values(rules).filter(Boolean).length;
+      document.querySelectorAll('[data-rule]').forEach(item=>item.classList.toggle('ok',rules[item.dataset.rule]));
+      document.querySelector('#strength-fill').style.width=`${score*25}%`;
+      document.querySelector('#strength-text').textContent=value ? (score<2?'Fraca':score<4?'Média':'Forte') : 'Ainda não definida';
+    }
+    function renderStep(step) {
+      currentStep=step; panels.forEach((panel,index)=>panel.hidden=index!==step);
+      document.querySelector('#step-caption').textContent=`ETAPA ${step+1} DE 4`;
+      document.querySelector('#step-name').textContent=stepNames[step];
+      progress.style.width=`${(step+1)*25}%`;
+      if(step===3) updateReview();
+      const first=panels[step].querySelector('input:not([type="radio"]),button');
+      first?.focus({preventScroll:true});
+    }
+    function updateReview() {
+      document.querySelector('#review-name').textContent=`${form.elements.firstName.value.trim()} ${form.elements.lastName.value.trim()}`;
+      const date=form.elements.birthDate.value;
+      document.querySelector('#review-birth').textContent=date ? new Date(`${date}T12:00:00`).toLocaleDateString('pt-BR') : '—';
+      document.querySelector('#review-email').textContent=form.elements.email.value;
+      document.querySelector('#review-gender').textContent=form.querySelector('[name="gender"]:checked')?.value || 'Não informado';
+    }
+    function validateStep(step) {
+      let valid=true;
+      panels[step].querySelectorAll('input[required]').forEach(input=>{ if(!validate(input)) valid=false; });
+      if(step===2 && !strongEnough(form.elements.password.value)) valid=false;
+      return valid;
+    }
+    document.querySelectorAll('.next').forEach(button=>button.addEventListener('click',()=>{
+      if(validateStep(currentStep)) renderStep(currentStep+1);
+      else panels[currentStep].querySelector('[aria-invalid="true"]')?.focus();
+    }));
+    document.querySelectorAll('.back').forEach(button=>button.addEventListener('click',()=>renderStep(Math.max(0,currentStep-1))));
+    form.addEventListener('input',event=>{
+      if(event.target.matches('input')) validate(event.target);
+      if(event.target.name==='password') updateStrength();
+    });
+    document.querySelectorAll('.toggle').forEach(button=>button.addEventListener('click',()=>{
+      const input=document.getElementById(button.dataset.target); const showing=input.type==='password';
+      input.type=showing?'text':'password'; button.setAttribute('aria-label',showing?'Ocultar senha':(input.id==='password'?'Mostrar senha':'Mostrar confirmação de senha'));
+    }));
+    form.addEventListener('submit',event=>{
+      event.preventDefault();
+      if(!validateStep(3)){ form.querySelector('[aria-invalid="true"]')?.focus(); return; }
+      panels.forEach(panel=>panel.hidden=true); document.querySelector('.wizard-top').hidden=true;
+      document.querySelector('#complete').hidden=false; document.querySelector('#complete').focus();
+    });
+    document.querySelector('#restart').addEventListener('click',()=>{form.reset(); updateStrength(); document.querySelectorAll('[aria-invalid="true"]').forEach(field=>field.removeAttribute('aria-invalid')); document.querySelectorAll('.error').forEach(error=>error.textContent=''); document.querySelector('#complete').hidden=true; document.querySelector('.wizard-top').hidden=false; renderStep(0);});
+    document.querySelector('#read-form').addEventListener('click',()=>{
+      if(!('speechSynthesis' in window)){alert('A leitura em voz alta não está disponível neste navegador.');return;}
+      window.speechSynthesis.cancel(); const speech=new SpeechSynthesisUtterance('Cadastro em quatro etapas. Primeiro, informe seu nome. Depois, contato, senha e revisão final.'); speech.lang='pt-BR'; window.speechSynthesis.speak(speech);
+    });
+  </script>
+</body>
+</html>
+
+
